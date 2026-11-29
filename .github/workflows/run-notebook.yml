@@ -1,0 +1,75 @@
+name: Run DeepSKAN notebook
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: Dataset to use for the notebook run
+        required: true
+        type: choice
+        default: SWaT
+        options:
+          - MSL
+          - PSM
+          - SMAP
+          - SMD
+          - SWaT
+
+permissions:
+  contents: read
+
+jobs:
+  execute-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DATASET_NAME: ${{ inputs.dataset }}
+      DEEPSKAN_PROJECT_DIR: ${{ github.workspace }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install notebook runner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install jupyter papermill ipykernel
+
+      - name: Record dataset selection
+        run: |
+          echo "Requested dataset: ${DATASET_NAME}"
+          {
+            echo "## DeepSKAN notebook run"
+            echo
+            echo "- Requested dataset: ${DATASET_NAME}"
+            echo "- Notebook: Draft7_DeepSKAN_SWaT.ipynb"
+            echo
+            echo "The notebook currently contains its own SWaT dataset selection; the workflow input is passed to the executed copy for future notebook parameterization."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Execute notebook
+        run: |
+          mkdir -p artifacts
+          papermill \
+            Draft7_DeepSKAN_SWaT.ipynb \
+            artifacts/Draft7_DeepSKAN_${DATASET_NAME}.ipynb \
+            -p DATASET_NAME "${DATASET_NAME}" \
+            --cwd "${GITHUB_WORKSPACE}" \
+            --execution-timeout -1 \
+            --log-output
+
+      - name: Upload notebook and experiment outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepskan-${{ inputs.dataset }}
+          if-no-files-found: warn
+          path: |
+            artifacts/
+            KAN-AD/deepskan_runtime_*/
+            KAN-AD/Results/
