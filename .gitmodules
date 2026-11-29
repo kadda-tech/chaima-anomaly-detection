@@ -1,0 +1,6 @@
+[submodule "KAN-AD"]
+	path = KAN-AD
+	url = https://github.com/CSTCloudOps/KAN-AD.git
+[submodule "datasets"]
+	path = datasets
+	url = https://github.com/CSTCloudOps/datasets.git
