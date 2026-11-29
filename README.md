@@ -12,6 +12,7 @@ uv pip install --python .venv/bin/python jupyter
 3- Install requirements:
 ```python
 uv pip install --python .venv/bin/python torch torchinfo tqdm numpy scikit-learn matplotlib pandas toml
+uv pip install --python .venv/bin/python statsmodels
 ````
 
 4- Install ipykernel:
